@@ -11,12 +11,14 @@ import androidx.navigation.fragment.findNavController
 import com.mobdev.baonbuddy.BaonBuddyApplication
 import com.mobdev.baonbuddy.R
 import com.mobdev.baonbuddy.data.database.entity.TransactionEntity
+import com.mobdev.baonbuddy.data.firebase.FirebaseManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class AddMoneyFragment : Fragment() {
 
     private var selectedSource = "Parents"
+    private val firebaseManager = FirebaseManager()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -83,14 +85,30 @@ class AddMoneyFragment : Fragment() {
             val repository = (requireActivity().application as BaonBuddyApplication).repository
 
             viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                // Create transaction
                 val transaction = TransactionEntity(
                     title = "Added from $selectedSource",
                     amount = amount,
                     isIncome = true,
                     category = selectedSource
                 )
+
+                // Save to local Room database
                 repository.insertTransaction(transaction)
                 repository.addToBalance(amount)
+
+                // Sync to Firebase (if user is signed in)
+                try {
+                    if (firebaseManager.isLoggedIn) {
+                        firebaseManager.saveTransactionToFirestore(transaction)
+                        // Get updated balance and sync
+                        val user = repository.getUserSync()
+                        user?.let { firebaseManager.syncUserBalance(it.balance) }
+                    }
+                } catch (e: Exception) {
+                    // Firebase sync failed, but local save succeeded
+                    e.printStackTrace()
+                }
 
                 launch(Dispatchers.Main) {
                     Toast.makeText(requireContext(), "₱${String.format("%.2f", amount)} added!", Toast.LENGTH_SHORT).show()

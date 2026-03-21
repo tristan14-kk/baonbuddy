@@ -2,4 +2,9 @@
     <string name="app_name">baonbuddy</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="default_web_client_id">507417756337-1ontvppjh0b16k0urt1tg0fmqcp2j4dm.apps.googleusercontent.com</string>
+    <string name="app_name_display">BaonBuddy</string>
+    <string name="tagline">Track your baon, save smarter!</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="continue_without_sign_in">Continue without Sign In</string>
 </resources>
